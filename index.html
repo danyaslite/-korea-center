@@ -121,5 +121,27 @@ const controls=document.querySelectorAll('.gallery button'), photos=document.que
 controls.forEach((button,index)=>button.onclick=()=>{
   controls.forEach((item,i)=>{item.setAttribute('aria-pressed',String(i===index));photos[i].hidden=i!==index});
 });
+
+if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const reveal = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      reveal.unobserve(target);
+      if (motion.matches || target.matches(':focus-within')) continue;
+      target.animate([
+        {opacity: 0, transform: 'translateY(16px)'},
+        {opacity: 1, transform: 'none'}
+      ], {duration: 500, easing: 'cubic-bezier(.22,.7,.25,1)'});
+    }
+  });
+  const blocks = document.querySelectorAll(
+    '.service-lead, .jobs article, #reviews .two > div:first-child, .quotes figure, ' +
+    '#address h2, .directions, .gallery, .map, #contacts .two > div'
+  );
+  for (const block of blocks) {
+    if (block.getBoundingClientRect().top >= innerHeight) reveal.observe(block);
+  }
+}
 </script>
 </body></html>

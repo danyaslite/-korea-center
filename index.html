@@ -7,7 +7,7 @@
 <title>Корея Центр — ремонт автомобилей всех марок в Тольятти</title>
 <meta name="description" content="Автосервис на Борковской, 51А. Техническое обслуживание, ремонт двигателя и подвески, проточка тормозных дисков, кузовные работы и подбор запчастей.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101112'/%3E%3Cpath d='M4 25L12 7h6l-8 18zm10 0 8-18h6l-8 18z' fill='%23ff3933'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="layout.css?v=scroll2">
 </head>
 <body id="top">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -122,20 +122,38 @@ controls.forEach((button,index)=>button.onclick=()=>{
   controls.forEach((item,i)=>{item.setAttribute('aria-pressed',String(i===index));photos[i].hidden=i!==index});
 });
 
-if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  const reveal = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.remove('pending');
-      reveal.unobserve(entry.target);
-    }
-  }, {rootMargin: '0px 0px -32px 0px'});
+if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const blocks = document.querySelectorAll(
+    '.service-lead img, .jobs article, #reviews .two > div:first-child, .quotes figure, ' +
+    '#address-title, .directions, .gallery, .map, #contacts .two > div'
+  );
+  let queued = false;
 
-  for (const section of document.querySelectorAll('main .section')) {
-    if (section.getBoundingClientRect().top < innerHeight) continue;
-    section.classList.add('pending');
-    reveal.observe(section);
+  function updateReveals() {
+    queued = false;
+    const height = innerHeight;
+    const end = scrollY + height >= document.documentElement.scrollHeight - 2;
+    const tops = Array.from(blocks, block => block.getBoundingClientRect().top);
+    blocks.forEach((block, i) => {
+      // Reset only after the block is completely below the viewport.
+      const progress = end ? 1 : Math.min(1, Math.max(0, (height - tops[i]) / (height * .38)));
+      const opacity = (.12 + .88 * progress).toFixed(3);
+      const previous = block.style.getPropertyValue('--reveal');
+      if (previous !== opacity && (tops[i] > height + 24 || Number(previous) < Number(opacity))) {
+        block.style.setProperty('--reveal', opacity);
+      }
+    });
   }
+
+  function scheduleReveals() {
+    if (!queued) requestAnimationFrame(updateReveals);
+    queued = true;
+  }
+  updateReveals();
+  blocks.forEach(block => block.classList.add('reveal'));
+  window.addEventListener('scroll', scheduleReveals, {passive:true});
+  window.addEventListener('resize', scheduleReveals);
+  window.addEventListener('pageshow', scheduleReveals);
 }
 </script>
 </body></html>

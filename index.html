@@ -122,25 +122,19 @@ controls.forEach((button,index)=>button.onclick=()=>{
   controls.forEach((item,i)=>{item.setAttribute('aria-pressed',String(i===index));photos[i].hidden=i!==index});
 });
 
-if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
   const reveal = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      if (!isIntersecting) continue;
-      reveal.unobserve(target);
-      if (motion.matches || target.matches(':focus-within')) continue;
-      target.animate([
-        {opacity: 0, transform: 'translateY(16px)'},
-        {opacity: 1, transform: 'none'}
-      ], {duration: 500, easing: 'cubic-bezier(.22,.7,.25,1)'});
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.remove('pending');
+      reveal.unobserve(entry.target);
     }
-  });
-  const blocks = document.querySelectorAll(
-    '.service-lead, .jobs article, #reviews .two > div:first-child, .quotes figure, ' +
-    '#address h2, .directions, .gallery, .map, #contacts .two > div'
-  );
-  for (const block of blocks) {
-    if (block.getBoundingClientRect().top >= innerHeight) reveal.observe(block);
+  }, {rootMargin: '0px 0px -32px 0px'});
+
+  for (const section of document.querySelectorAll('main .section')) {
+    if (section.getBoundingClientRect().top < innerHeight) continue;
+    section.classList.add('pending');
+    reveal.observe(section);
   }
 }
 </script>
